@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f3d3e;--alt:#145052;--ink:#f3fbf8;--mute:#a6cbc3;--hi:#ffd34e;--bad:#ff8a80}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:sans-serif}
+body{display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow-y:auto}
+main.feed{scroll-snap-type:y mandatory}
+section{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:28px}
+section:nth-child(even){background:var(--alt)}
+h1{font-size:34px;line-height:1.25}
+p{font-size:18px;line-height:1.5;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button,input{font:inherit;font-size:17px;border-radius:14px;padding:13px 18px;border:2px solid var(--mute);background:none;color:var(--ink)}
+button.go{background:var(--hi);border-color:var(--hi);color:#16302f;font-weight:bold}
+input{width:100%}
+nav{display:flex}
+nav button{flex:1;border:0;border-radius:0;padding:18px}
+nav button.on{color:var(--hi);font-weight:bold}
+.bad{color:var(--bad);text-decoration:underline}
+</style></head><body>
+<main id="m"></main>
+<nav><button id="t0">Lướt</button><button id="t1">Ôn tập</button></nav>
+<script src="w1.js" onerror="this.remove()"></script><script src="w2.js" onerror="this.remove()"></script><script src="w3.js" onerror="this.remove()"></script><script src="w4.js" onerror="this.remove()"></script><script src="w5.js" onerror="this.remove()"></script><script src="w6.js" onerror="this.remove()"></script><script src="w7.js" onerror="this.remove()"></script><script src="w8.js" onerror="this.remove()"></script><script src="w9.js" onerror="this.remove()"></script><script src="w10.js" onerror="this.remove()"></script><script src="w11.js" onerror="this.remove()"></script><script src="w12.js" onerror="this.remove()"></script><script src="w13.js" onerror="this.remove()"></script><script src="w14.js" onerror="this.remove()"></script><script src="w15.js" onerror="this.remove()"></script><script src="w16.js" onerror="this.remove()"></script><script src="w17.js" onerror="this.remove()"></script><script src="w18.js" onerror="this.remove()"></script><script src="w19.js" onerror="this.remove()"></script><script src="w20.js" onerror="this.remove()"></script><script src="w21.js" onerror="this.remove()"></script><script src="w22.js" onerror="this.remove()"></script><script src="w23.js" onerror="this.remove()"></script><script src="w24.js" onerror="this.remove()"></script><script src="w25.js" onerror="this.remove()"></script><script src="w26.js" onerror="this.remove()"></script><script src="w27.js" onerror="this.remove()"></script><script src="w28.js" onerror="this.remove()"></script><script src="w29.js" onerror="this.remove()"></script><script src="w30.js" onerror="this.remove()"></script><script src="w31.js" onerror="this.remove()"></script><script src="w32.js" onerror="this.remove()"></script><script src="w33.js" onerror="this.remove()"></script><script src="w34.js" onerror="this.remove()"></script><script src="w35.js" onerror="this.remove()"></script><script src="w36.js" onerror="this.remove()"></script><script src="w37.js" onerror="this.remove()"></script><script src="w38.js" onerror="this.remove()"></script><script src="w39.js" onerror="this.remove()"></script><script src="w40.js" onerror="this.remove()"></script>
+<script>
+const RAW=`Chào hỏi|Nice to meet you.|Rất vui được gặp bạn.|Lần đầu gặp ai đó
+Chào hỏi|How's it going?|Dạo này thế nào?|Chào thân mật
+Chào hỏi|Where are you from?|Bạn đến từ đâu?|Làm quen
+Chào hỏi|What do you do?|Bạn làm nghề gì?|Hỏi công việc
+Chào hỏi|I work as an engineer.|Tôi làm kỹ sư.|Nói về nghề
+Chào hỏi|How long have you been here?|Bạn ở đây bao lâu rồi?|Nói chuyện xã giao
+Chào hỏi|It was great talking to you.|Nói chuyện với bạn vui lắm.|Kết thúc cuộc trò chuyện
+Chào hỏi|Let's keep in touch.|Giữ liên lạc nhé.|Khi chia tay
+Hỏi lại|Could you say that again?|Bạn nói lại được không?|Chưa nghe rõ
+Hỏi lại|Could you speak more slowly?|Bạn nói chậm hơn được không?|Người kia nói nhanh
+Hỏi lại|What does that mean?|Câu đó nghĩa là gì?|Gặp từ lạ
+Hỏi lại|How do you spell that?|Từ đó đánh vần thế nào?|Ghi lại tên, địa chỉ
+Hỏi lại|Do you mean this one?|Ý bạn là cái này à?|Xác nhận lại
+Hỏi lại|I'm not sure I understand.|Tôi chưa chắc mình hiểu.|Cần giải thích thêm
+Hỏi lại|Let me think for a second.|Để tôi nghĩ một chút.|Cần thời gian trả lời
+Hỏi lại|How do you say this in English?|Cái này tiếng Anh nói sao?|Thiếu từ
+Hẹn gặp và ăn uống|Are you free this weekend?|Cuối tuần này bạn rảnh không?|Rủ đi chơi
+Hẹn gặp và ăn uống|What time works for you?|Mấy giờ thì tiện cho bạn?|Chốt giờ
+Hẹn gặp và ăn uống|I'm running a bit late.|Tôi đến trễ một chút.|Báo trễ
+Hẹn gặp và ăn uống|Can I have the menu, please?|Cho tôi xin thực đơn.|Ở nhà hàng
+Hẹn gặp và ăn uống|What would you recommend?|Bạn gợi ý món nào?|Gọi món
+Hẹn gặp và ăn uống|It's on me.|Để tôi mời.|Trả tiền
+Đi lại|How do I get to the station?|Đến nhà ga đi thế nào?|Hỏi đường
+Đi lại|Is it far from here?|Chỗ đó có xa đây không?|Hỏi khoảng cách
+Đi lại|Turn left at the corner.|Rẽ trái ở góc đường.|Chỉ đường
+Đi lại|How much is the fare?|Giá vé bao nhiêu?|Đi xe
+Đi lại|Could you drop me off here?|Cho tôi xuống đây nhé.|Đi taxi
+Đi lại|Can you show me on the map?|Bạn chỉ trên bản đồ được không?|Bị lạc
+Công việc|Let me show you the drawing.|Để tôi cho bạn xem bản vẽ.|Họp kỹ thuật
+Công việc|When is the deadline?|Hạn chót là khi nào?|Hỏi tiến độ
+Công việc|We need to check this again.|Chúng ta cần kiểm tra lại cái này.|Phát hiện vấn đề
+Công việc|In my opinion, this is better.|Theo tôi, cách này tốt hơn.|Nêu ý kiến
+Công việc|That's a good point.|Ý đó hay đấy.|Đồng tình
+Công việc|I see it a bit differently.|Tôi nghĩ hơi khác.|Phản đối lịch sự
+Công việc|I'll send it to you today.|Hôm nay tôi sẽ gửi cho bạn.|Hứa hẹn
+Công việc|Can we talk about it tomorrow?|Mai mình bàn tiếp được không?|Hoãn trao đổi`;
+const D=RAW.split('\n').map(l=>l.split('|')),GAP=[0,1,3,7,14,30],DAY=864e5;
+for(const l of window.W||[]){const [w,ipa,vi,ex]=l.split('|');D.push(['/'+ipa+'/',w,vi,ex,1])}
+let S={};try{S=JSON.parse(localStorage.getItem('srs'))||{}}catch(e){}
+const save=()=>localStorage.setItem('srs',JSON.stringify(S));
+const say=(t,r=1)=>window.Android&&Android.speak(t,r);
+const today=()=>new Date().setHours(0,0,0,0);
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){const b=el('button',text,cls);b.onclick=()=>fn(b);return b}
+function row(...k){const r=el('div','','row');r.append(...k);return r}
+function tab(n){t0.className=n?'':'on';t1.className=n?'on':'';m.className=n?'':'feed';m.innerHTML='';m.scrollTop=0;n?review():feed()}
+function feed(){
+  const list=D.map(d=>[Math.random(),d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  for(const [topic,en,vi,use,word] of list){
+    const s=el('section');
+    s.append(el('p',word?topic:topic+': '+use.toLowerCase()),el('h1',en),el('p',vi),...(word?[el('p',use),btn('Nghe ví dụ',()=>say(use))]:[]),
+      row(btn('Nghe',()=>say(en)),btn('Nghe chậm',()=>say(en,.6)),
+      btn(S[en]?'Đã lưu':'Lưu câu',b=>{
+        if(S[en]){delete S[en];b.textContent='Lưu câu'}else{S[en]={box:0,due:today()};b.textContent='Đã lưu'}
+        save()},'go')));
+    m.append(s);
+  }
+}
+const words=t=>t.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+function review(){
+  m.innerHTML='';
+  const due=D.filter(d=>S[d[1]]&&S[d[1]].due<=today()),s=el('section');m.append(s);
+  if(!due.length){s.append(el('h1',Object.keys(S).length?'Hôm nay ôn xong rồi':'Chưa có câu nào'),el('p','Sang mục Lướt để lưu thêm câu bạn muốn nhớ.'));return}
+  const [,en,vi]=due[0],c=S[en],mode=c.box%3;
+  const grade=ok=>{c.box=ok?Math.min(c.box+1,5):0;c.due=today()+GAP[ok?c.box:1]*DAY;save();review()};
+  s.append(el('p','Còn '+due.length+' câu. '+['Gõ câu tiếng Anh','Nghe rồi gõ lại','Nói to câu tiếng Anh'][mode]));
+  if(mode!==1)s.append(el('h1',vi));
+  if(mode===1){s.append(row(btn('Nghe',()=>say(en)),btn('Nghe chậm',()=>say(en,.6))));say(en)}
+  if(mode===2){
+    s.append(btn('Xem đáp án',b=>{say(en);b.replaceWith(el('h1',en),
+      row(btn('Nghe lại',()=>say(en)),btn('Chưa được',()=>grade(false)),btn('Nói được',()=>grade(true),'go')))},'go'));
+    return}
+  const i=el('input');i.autocomplete='off';i.autocapitalize='off';i.spellcheck=false;i.placeholder='Gõ tiếng Anh ở đây';
+  const check=btn('Kiểm tra',b=>{
+    const got=words(i.value),need=words(en),ok=got.join(' ')===need.join(' ');
+    const ans=el('h1');en.split(' ').forEach((w,k)=>{const n=words(w).join(''),g=words(i.value.split(/\s+/).filter(Boolean)[k]||'').join('');ans.append(el('span',w,n===g?'':'bad'),' ')});
+    i.disabled=true;say(en);
+    b.replaceWith(el('p',ok?'Đúng rồi.':'Đáp án, chỗ gạch chân là chỗ khác:'),ans,btn('Tiếp',()=>grade(ok),'go'))},'go');
+  i.onkeydown=e=>{if(e.key==='Enter')check.click()};
+  s.append(i,check);
+}
+t0.onclick=()=>tab(0);t1.onclick=()=>tab(1);tab(0);
+</script></body></html>
