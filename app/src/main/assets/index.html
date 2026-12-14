@@ -18,10 +18,14 @@ input{width:100%}
 nav{display:flex}
 nav button{flex:1;border:0;border-radius:0;padding:18px}
 nav button.on{color:var(--hi);font-weight:bold}
+body{background-size:cover;background-position:center}
+body.pic section{background:none;text-shadow:0 1px 4px #000}
+body.pic h1,body.pic p{color:#fff}
+body.pic nav{background:#000a}
 .bad{color:var(--bad);text-decoration:underline}
 </style></head><body>
 <main id="m"></main>
-<nav><button id="t0">Lướt</button><button id="t1">Ôn tập</button></nav>
+<nav><button id="t0">Lướt</button><button id="t1">Ôn tập</button><button id="t2">Cài đặt</button></nav>
 <script src="w1.js" onerror="this.remove()"></script><script src="w2.js" onerror="this.remove()"></script><script src="w3.js" onerror="this.remove()"></script><script src="w4.js" onerror="this.remove()"></script><script src="w5.js" onerror="this.remove()"></script><script src="w6.js" onerror="this.remove()"></script><script src="w7.js" onerror="this.remove()"></script><script src="w8.js" onerror="this.remove()"></script><script src="w9.js" onerror="this.remove()"></script><script src="w10.js" onerror="this.remove()"></script><script src="w11.js" onerror="this.remove()"></script><script src="w12.js" onerror="this.remove()"></script><script src="w13.js" onerror="this.remove()"></script><script src="w14.js" onerror="this.remove()"></script><script src="w15.js" onerror="this.remove()"></script><script src="w16.js" onerror="this.remove()"></script><script src="w17.js" onerror="this.remove()"></script><script src="w18.js" onerror="this.remove()"></script><script src="w19.js" onerror="this.remove()"></script><script src="w20.js" onerror="this.remove()"></script><script src="w21.js" onerror="this.remove()"></script><script src="w22.js" onerror="this.remove()"></script><script src="w23.js" onerror="this.remove()"></script><script src="w24.js" onerror="this.remove()"></script><script src="w25.js" onerror="this.remove()"></script><script src="w26.js" onerror="this.remove()"></script><script src="w27.js" onerror="this.remove()"></script><script src="w28.js" onerror="this.remove()"></script><script src="w29.js" onerror="this.remove()"></script><script src="w30.js" onerror="this.remove()"></script><script src="w31.js" onerror="this.remove()"></script><script src="w32.js" onerror="this.remove()"></script><script src="w33.js" onerror="this.remove()"></script><script src="w34.js" onerror="this.remove()"></script><script src="w35.js" onerror="this.remove()"></script><script src="w36.js" onerror="this.remove()"></script><script src="w37.js" onerror="this.remove()"></script><script src="w38.js" onerror="this.remove()"></script><script src="w39.js" onerror="this.remove()"></script><script src="w40.js" onerror="this.remove()"></script>
 <script>
 const RAW=`Chào hỏi|Nice to meet you.|Rất vui được gặp bạn.|Lần đầu gặp ai đó
@@ -69,7 +73,7 @@ const today=()=>new Date().setHours(0,0,0,0);
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function btn(text,fn,cls){const b=el('button',text,cls);b.onclick=()=>fn(b);return b}
 function row(...k){const r=el('div','','row');r.append(...k);return r}
-function tab(n){t0.className=n?'':'on';t1.className=n?'on':'';m.className=n?'':'feed';m.innerHTML='';m.scrollTop=0;n?review():feed()}
+function tab(n){t0.className=n?'':'on';t1.className=n==1?'on':'';t2.className=n==2?'on':'';m.className=n?'':'feed';m.innerHTML='';m.scrollTop=0;[feed,review,settings][n]()}
 function feed(){
   const list=D.map(d=>[Math.random(),d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   for(const [topic,en,vi,use,word] of list){
@@ -105,5 +109,33 @@ function review(){
   i.onkeydown=e=>{if(e.key==='Enter')check.click()};
   s.append(i,check);
 }
-t0.onclick=()=>tab(0);t1.onclick=()=>tab(1);tab(0);
+t0.onclick=()=>tab(0);t1.onclick=()=>tab(1);t2.onclick=()=>tab(2);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function paint(){
+  const u=get('bg'),d=(get('dim')||50)/100;
+  document.body.classList.toggle('pic',!!u);
+  document.body.style.backgroundImage=u?`linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url(${u})`:'';
+}
+function settings(){
+  const s=el('section'),f=el('input'),r=el('input'),note=el('p');
+  f.type='file';f.accept='image/*';f.hidden=true;
+  f.onchange=()=>{
+    if(!f.files[0])return;
+    const img=new Image(),src=URL.createObjectURL(f.files[0]);
+    img.onload=()=>{
+      const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      try{localStorage.setItem('bg',c.toDataURL('image/jpeg',.8));note.textContent='Đã đổi nền.';paint()}
+      catch(e){note.textContent='Ảnh quá lớn, bạn chọn ảnh khác nhé.'}
+      URL.revokeObjectURL(src)};
+    img.onerror=()=>note.textContent='Không mở được ảnh này.';
+    img.src=src};
+  r.type='range';r.min=20;r.max=80;r.value=get('dim')||50;
+  r.oninput=()=>{try{localStorage.setItem('dim',r.value)}catch(e){}paint()};
+  s.append(el('h1','Ảnh nền'),btn('Chọn ảnh',()=>{f.value='';f.click()},'go'),
+    btn('Dùng nền mặc định',()=>{localStorage.removeItem('bg');note.textContent='Đã về nền mặc định.';paint()}),
+    el('p','Độ tối của ảnh (kéo sang phải để chữ rõ hơn)'),r,f,note);
+  m.append(s);
+}
+paint();tab(0);
 </script></body></html>
