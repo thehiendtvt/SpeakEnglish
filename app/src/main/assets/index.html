@@ -77,7 +77,7 @@ Công việc|Can we talk about it tomorrow?|Mai mình bàn tiếp được khôn
 const D=RAW.split('\n').map(l=>l.split('|')),GAP=[0,1,3,7,14,30],DAY=864e5;
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-for(const l of (window.W||[]).concat((get('mine')||'').split('\n').filter(Boolean))){const [w,ipa,vi,ex]=l.split('|');D.push(['/'+ipa+'/',w,vi,ex,1])}
+for(const l of (window.W||[]).concat((get('mine')||'').split('\n').filter(Boolean))){const [w,ipa,vi,ex]=l.split('|');if(vi===undefined){D.push(['Câu của tôi',w,ipa,'bạn thêm']);continue}D.push(['/'+ipa+'/',w,vi,ex,1])}
 let S={};try{S=JSON.parse(localStorage.getItem('srs'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('srs',JSON.stringify(S))}catch(e){}};
 const say=(t,r=1)=>window.Android&&Android.speak(t,r*(get('rate')||1));
@@ -247,14 +247,14 @@ function more(){
   sp.type='range';sp.min=.5;sp.max=1.3;sp.step=.1;sp.value=get('rate')||1;
   sp.onchange=()=>{put('rate',sp.value);say('Nice to meet you.')};
   tm.type='time';tm.value=get('time')||'20:00';
-  box.placeholder='Mỗi dòng: từ|phiên âm|nghĩa|câu ví dụ';
+  box.placeholder='Mỗi dòng: câu|nghĩa  hoặc  từ|phiên âm|nghĩa|ví dụ';
   return [btn('Xem mục đã lưu',saved),el('p','Tốc độ đọc'),sp,
     el('h1','Nhắc học mỗi ngày'),tm,row(btn('Bật nhắc',()=>{put('time',tm.value);put('on','1');remind(tm.value);note.textContent='Đã bật nhắc lúc '+tm.value},'go'),
     btn('Tắt',()=>{put('on','');remind('');note.textContent='Đã tắt nhắc.'})),note,
     el('h1','Thêm từ của bạn'),box,btn('Nhập từ',b=>{
       const have=new Set(D.map(d=>d[1].toLowerCase())),ok=[];
       for(const l of box.value.split('\n')){const p=l.split('|').map(x=>x.trim());
-        if(p.length===4&&p[0]&&p[2]&&!have.has(p[0].toLowerCase())){have.add(p[0].toLowerCase());ok.push(p.join('|'))}}
+        if((p.length===2&&p[1]||p.length===4&&p[2])&&p[0]&&!have.has(p[0].toLowerCase())){have.add(p[0].toLowerCase());ok.push(p.join('|'))}}
       if(!ok.length){b.textContent='Không có dòng hợp lệ mới';return}
       put('mine',[get('mine'),...ok].filter(Boolean).join('\n'));location.reload();
     })];
