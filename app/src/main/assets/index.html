@@ -22,10 +22,18 @@ body{background-size:cover;background-position:center}
 body.pic section{background:none;text-shadow:0 1px 4px #000}
 body.pic h1,body.pic p{color:#fff}
 body.pic nav{background:#000a}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px}
+header select{font:inherit;padding:8px;border-radius:10px;background:var(--alt);color:var(--ink);max-width:55%}
+body.pic header{background:#000a;color:#fff}
+.in{display:flex;flex-direction:column;gap:16px;will-change:transform,opacity}
+nav button{padding:18px 4px;font-size:15px}
+textarea{width:100%;height:90px;border-radius:12px;padding:10px}
+section.list{height:auto;min-height:100%;justify-content:flex-start}
 .bad{color:var(--bad);text-decoration:underline}
 </style></head><body>
+<header><b id="st"></b><select id="pick"></select></header>
 <main id="m"></main>
-<nav><button id="t0">Lướt</button><button id="t1">Ôn tập</button><button id="t2">Cài đặt</button></nav>
+<nav><button id="t0">Lướt</button><button id="t3">Hội thoại</button><button id="t1">Ôn tập</button><button id="t2">Cài đặt</button></nav>
 <script src="w1.js" onerror="this.remove()"></script><script src="w2.js" onerror="this.remove()"></script><script src="w3.js" onerror="this.remove()"></script><script src="w4.js" onerror="this.remove()"></script><script src="w5.js" onerror="this.remove()"></script><script src="w6.js" onerror="this.remove()"></script><script src="w7.js" onerror="this.remove()"></script><script src="w8.js" onerror="this.remove()"></script><script src="w9.js" onerror="this.remove()"></script><script src="w10.js" onerror="this.remove()"></script><script src="w11.js" onerror="this.remove()"></script><script src="w12.js" onerror="this.remove()"></script><script src="w13.js" onerror="this.remove()"></script><script src="w14.js" onerror="this.remove()"></script><script src="w15.js" onerror="this.remove()"></script><script src="w16.js" onerror="this.remove()"></script><script src="w17.js" onerror="this.remove()"></script><script src="w18.js" onerror="this.remove()"></script><script src="w19.js" onerror="this.remove()"></script><script src="w20.js" onerror="this.remove()"></script><script src="w21.js" onerror="this.remove()"></script><script src="w22.js" onerror="this.remove()"></script><script src="w23.js" onerror="this.remove()"></script><script src="w24.js" onerror="this.remove()"></script><script src="w25.js" onerror="this.remove()"></script><script src="w26.js" onerror="this.remove()"></script><script src="w27.js" onerror="this.remove()"></script><script src="w28.js" onerror="this.remove()"></script><script src="w29.js" onerror="this.remove()"></script><script src="w30.js" onerror="this.remove()"></script><script src="w31.js" onerror="this.remove()"></script><script src="w32.js" onerror="this.remove()"></script><script src="w33.js" onerror="this.remove()"></script><script src="w34.js" onerror="this.remove()"></script><script src="w35.js" onerror="this.remove()"></script><script src="w36.js" onerror="this.remove()"></script><script src="w37.js" onerror="this.remove()"></script><script src="w38.js" onerror="this.remove()"></script><script src="w39.js" onerror="this.remove()"></script><script src="w40.js" onerror="this.remove()"></script>
 <script>
 const RAW=`Chào hỏi|Nice to meet you.|Rất vui được gặp bạn.|Lần đầu gặp ai đó
@@ -73,16 +81,34 @@ const today=()=>new Date().setHours(0,0,0,0);
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function btn(text,fn,cls){const b=el('button',text,cls);b.onclick=()=>fn(b);return b}
 function row(...k){const r=el('div','','row');r.append(...k);return r}
-function tab(n){t0.className=n?'':'on';t1.className=n==1?'on':'';t2.className=n==2?'on':'';m.className=n?'':'feed';m.innerHTML='';m.scrollTop=0;[feed,review,settings][n]()}
+const GOAL=10;
+let G={};try{G=JSON.parse(localStorage.getItem('goal'))||{}}catch(e){}
+function show(){
+  const t=today(),n=G.day===t?G.keys.length:0,k=G.last>=t-DAY?G.streak:0;
+  st.textContent='🔥 '+k+' ngày · Hôm nay '+Math.min(n,GOAL)+'/'+GOAL+(n>=GOAL?' ✓':'');
+}
+function count(key){
+  const t=today();
+  if(G.day!==t){G.day=t;G.keys=[]}
+  if(!G.keys.includes(key))G.keys.push(key);
+  if(G.keys.length>=GOAL&&G.last!==t){G.streak=G.last>=t-DAY?G.streak+1:1;G.last=t}
+  try{localStorage.setItem('goal',JSON.stringify(G))}catch(e){}
+  show();
+}
+const topics=['Tất cả','Từ vựng',...new Set(D.filter(d=>!d[4]).map(d=>d[0]))];
+pick.append(...topics.map(t=>el('option',t)));
+pick.onchange=()=>tab(0);
+function tab(n){pick.hidden=n!=0;show();t0.className=n?'':'on';t1.className=n==1?'on':'';t2.className=n==2?'on':'';t3.className=n==3?'on':'';m.className=n?'':'feed';m.innerHTML='';m.scrollTop=0;[feed,review,settings,talk][n]();smooth()}
 function feed(){
-  const list=D.map(d=>[Math.random(),d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const p=pick.value,list=D.filter(d=>p==='Tất cả'||(p==='Từ vựng'?d[4]:!d[4]&&d[0]===p)).map(d=>[Math.random()+(S[d[1]]?1:0),d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   for(const [topic,en,vi,use,word] of list){
     const s=el('section');
     s.append(el('p',word?topic:topic+': '+use.toLowerCase()),el('h1',en),el('p',vi),...(word?[el('p',use),btn('Nghe ví dụ',()=>say(use))]:[]),
       row(btn('Nghe',()=>say(en)),btn('Nghe chậm',()=>say(en,.6)),
       btn(S[en]?'Đã lưu':'Lưu câu',b=>{
-        if(S[en]){delete S[en];b.textContent='Lưu câu'}else{S[en]={box:0,due:today()};b.textContent='Đã lưu'}
+        if(S[en]){delete S[en];b.textContent='Lưu câu'}else{S[en]={box:0,due:today()};b.textContent='Đã lưu';count(en)}
         save()},'go')));
+    const inner=el('div','','in');inner.append(...s.childNodes);s.append(inner);
     m.append(s);
   }
 }
@@ -91,10 +117,14 @@ function review(){
   m.innerHTML='';
   const due=D.filter(d=>S[d[1]]&&S[d[1]].due<=today()),s=el('section');m.append(s);
   if(!due.length){s.append(el('h1',Object.keys(S).length?'Hôm nay ôn xong rồi':'Chưa có câu nào'),el('p','Sang mục Lướt để lưu thêm câu bạn muốn nhớ.'));return}
-  const [,en,vi]=due[0],c=S[en],mode=c.box%3;
-  const grade=ok=>{c.box=ok?Math.min(c.box+1,5):0;c.due=today()+GAP[ok?c.box:1]*DAY;save();review()};
+  const [,en,vi,use,word]=due[0],c=S[en],mode=c.box%3;
+  const grade=ok=>{count(en);c.box=ok?Math.min(c.box+1,5):0;c.due=today()+GAP[ok?c.box:1]*DAY;save();review()};
   s.append(el('p','Còn '+due.length+' câu. '+['Gõ câu tiếng Anh','Nghe rồi gõ lại','Nói to câu tiếng Anh'][mode]));
   if(mode!==1)s.append(el('h1',vi));
+  if(word&&mode===0){
+    const hole=use.replace(new RegExp('\\b'+en+'\\w*','i'),'_____');
+    s.append(el('p',hole!==use?'Gợi ý (gõ dạng gốc của từ): '+hole:'Gợi ý: bắt đầu bằng chữ “'+en[0]+'”, '+en.length+' chữ cái'));
+  }
   if(mode===1){s.append(row(btn('Nghe',()=>say(en)),btn('Nghe chậm',()=>say(en,.6))));say(en)}
   if(mode===2){
     s.append(btn('Xem đáp án',b=>{say(en);b.replaceWith(el('h1',en),
@@ -134,8 +164,65 @@ function settings(){
   r.oninput=()=>{try{localStorage.setItem('dim',r.value)}catch(e){}paint()};
   s.append(el('h1','Ảnh nền'),btn('Chọn ảnh',()=>{f.value='';f.click()},'go'),
     btn('Dùng nền mặc định',()=>{localStorage.removeItem('bg');note.textContent='Đã về nền mặc định.';paint()}),
-    el('p','Độ tối của ảnh (kéo sang phải để chữ rõ hơn)'),r,f,note);
-  m.append(s);
+    el('p','Độ tối của ảnh (kéo sang phải để chữ rõ hơn)'),r,f,note,...backup());
+  s.className='list';m.append(s);
 }
+const smooth=()=>m.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+let waiting=false;
+m.onscroll=()=>{
+  if(waiting||m.className!=='feed')return;waiting=true;
+  requestAnimationFrame(()=>{
+    waiting=false;const h=m.clientHeight,i=Math.floor(m.scrollTop/h);
+    for(let k=Math.max(0,i-1);k<=i+2&&k<m.children.length;k++){
+      const x=(k*h-m.scrollTop)/h,d=Math.min(1,Math.abs(x)),c=m.children[k].firstChild;
+      c.style.opacity=1-.85*d;c.style.transform=`translateY(${-x*60}px) scale(${1-.1*d})`;
+    }
+  });
+};
+// tiêu đề, rồi mỗi dòng: người kia|nghĩa|bạn|nghĩa
+const TALK=`#Làm quen
+Hi, I'm Alex. What's your name?|Chào, tôi là Alex. Bạn tên gì?|I'm Hien. Nice to meet you.|Tôi là Hiền. Rất vui được gặp bạn.
+Where are you from?|Bạn đến từ đâu?|I'm from Vietnam.|Tôi đến từ Việt Nam.
+What do you do?|Bạn làm nghề gì?|I work for a design company.|Tôi làm cho một công ty thiết kế.
+#Gọi món
+Are you ready to order?|Bạn gọi món được chưa?|What would you recommend?|Bạn gợi ý món nào?
+The grilled fish is very good.|Cá nướng ngon lắm.|I'll have that, please.|Cho tôi món đó.
+Anything to drink?|Bạn uống gì không?|Just water, please.|Cho tôi nước lọc thôi.
+#Hỏi đường
+Do you need any help?|Bạn cần giúp gì không?|How do I get to the airport?|Đến sân bay đi thế nào?
+You can take a taxi.|Bạn có thể đi taxi.|How long does it take?|Đi mất bao lâu?
+About twenty minutes.|Khoảng hai mươi phút.|Thank you for your help.|Cảm ơn bạn đã giúp.
+#Họp công việc
+Did you check the drawing?|Bạn kiểm tra bản vẽ chưa?|Yes, but there is a problem.|Rồi, nhưng có một vấn đề.
+What's the problem?|Vấn đề gì vậy?|This size is wrong.|Kích thước này sai.
+Can you fix it today?|Hôm nay bạn sửa được không?|Sure, I'll send it this afternoon.|Được, chiều nay tôi gửi.
+#Mua sắm
+Can I help you?|Tôi giúp gì được cho bạn?|How much is this one?|Cái này giá bao nhiêu?
+It's twenty dollars.|Hai mươi đô.|Can you give me a discount?|Bạn giảm giá được không?
+I can do eighteen.|Tôi bớt còn mười tám.|OK, I'll take it.|Được, tôi lấy cái này.`.split('#').slice(1).map(b=>b.trim().split('\n'));
+function talk(){
+  const s=el('section','','list');m.append(s);
+  s.append(el('h1','Chọn tình huống'),...TALK.map(t=>btn(t[0],()=>turn(t,1))));
+}
+function turn(t,k){
+  m.innerHTML='';const s=el('section','','list');m.append(s);
+  if(k>=t.length){count('talk:'+t[0]);s.append(el('h1','Xong tình huống'),btn('Làm lại',()=>turn(t,1)),btn('Chọn tình huống khác',()=>tab(3),'go'));smooth();return}
+  const [a,av,b,bv]=t[k].split('|');
+  s.append(el('p',t[0]+' '+k+'/'+(t.length-1)),el('h1',a),el('p',av),btn('Nghe lại',()=>say(a)),
+    el('p','Bạn trả lời: '+bv+' Hãy nói to rồi xem đáp án.'),
+    btn('Xem đáp án',x=>{say(b);x.replaceWith(el('h1',b),btn('Nghe đáp án',()=>say(b)),btn('Tiếp',()=>turn(t,k+1),'go'))},'go'));
+  say(a);smooth();
+}
+function backup(){
+  const box=el('textarea'),note=el('p');
+  box.placeholder='Mã sao lưu';
+  return [el('h1','Sao lưu tiến độ'),box,
+    row(btn('Tạo mã và chép',()=>{box.value=JSON.stringify({srs:S,goal:G});box.select();document.execCommand('copy');note.textContent='Đã chép. Dán vào Ghi chú hoặc Zalo để giữ.'}),
+    btn('Khôi phục',()=>{try{
+      const d=JSON.parse(box.value);if(!d.srs||!d.goal)throw 0;
+      localStorage.setItem('srs',JSON.stringify(d.srs));localStorage.setItem('goal',JSON.stringify(d.goal));location.reload();
+    }catch(e){note.textContent='Mã không hợp lệ. Dán đúng mã đã sao lưu vào ô trên.'}})),note];
+}
+t3.onclick=()=>tab(3);
 paint();tab(0);
 </script></body></html>
