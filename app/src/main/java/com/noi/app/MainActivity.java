@@ -1,6 +1,10 @@
 package com.noi.app;
 
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.os.Build;
+import java.util.Calendar;
 import android.content.Intent;
 import android.net.Uri;
 import android.webkit.ValueCallback;
@@ -13,6 +17,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private TextToSpeech tts;
+    private WebView web;
     private ValueCallback<Uri[]> picker;
 
     @Override protected void onCreate(Bundle b) {
@@ -21,6 +26,7 @@ public class MainActivity extends Activity {
             if (s == TextToSpeech.SUCCESS) tts.setLanguage(Locale.US);
         });
         WebView w = new WebView(this);
+        web = w;
         w.getSettings().setJavaScriptEnabled(true);
         w.getSettings().setDomStorageEnabled(true);
         w.setWebChromeClient(new WebChromeClient() {
@@ -41,6 +47,24 @@ public class MainActivity extends Activity {
             picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             picker = null;
         }
+    }
+
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("goBack()", r -> { if (!"true".equals(r)) finish(); });
+    }
+
+    @JavascriptInterface public void remind(int hour, int minute) {
+        AlarmManager am = getSystemService(AlarmManager.class);
+        PendingIntent pi = PendingIntent.getBroadcast(this, 2, new Intent(this, Reminder.class), PendingIntent.FLAG_IMMUTABLE);
+        am.cancel(pi);
+        if (hour < 0) return;
+        if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 3);
+        Calendar t = Calendar.getInstance();
+        t.set(Calendar.HOUR_OF_DAY, hour);
+        t.set(Calendar.MINUTE, minute);
+        t.set(Calendar.SECOND, 0);
+        if (t.getTimeInMillis() <= System.currentTimeMillis()) t.add(Calendar.DATE, 1);
+        am.setInexactRepeating(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
     }
 
     @JavascriptInterface public void speak(String text, float rate) {

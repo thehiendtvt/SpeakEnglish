@@ -29,6 +29,8 @@ body.pic header{background:#000a;color:#fff}
 nav button{padding:18px 4px;font-size:15px}
 textarea{width:100%;height:90px;border-radius:12px;padding:10px}
 section.list{height:auto;min-height:100%;justify-content:flex-start}
+section{justify-content:safe center}
+section.list{justify-content:flex-start}
 .bad{color:var(--bad);text-decoration:underline}
 </style></head><body>
 <header><b id="st"></b><select id="pick"></select></header>
@@ -73,10 +75,12 @@ Công việc|I see it a bit differently.|Tôi nghĩ hơi khác.|Phản đối l�
 Công việc|I'll send it to you today.|Hôm nay tôi sẽ gửi cho bạn.|Hứa hẹn
 Công việc|Can we talk about it tomorrow?|Mai mình bàn tiếp được không?|Hoãn trao đổi`;
 const D=RAW.split('\n').map(l=>l.split('|')),GAP=[0,1,3,7,14,30],DAY=864e5;
-for(const l of window.W||[]){const [w,ipa,vi,ex]=l.split('|');D.push(['/'+ipa+'/',w,vi,ex,1])}
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+for(const l of (window.W||[]).concat((get('mine')||'').split('\n').filter(Boolean))){const [w,ipa,vi,ex]=l.split('|');D.push(['/'+ipa+'/',w,vi,ex,1])}
 let S={};try{S=JSON.parse(localStorage.getItem('srs'))||{}}catch(e){}
-const save=()=>localStorage.setItem('srs',JSON.stringify(S));
-const say=(t,r=1)=>window.Android&&Android.speak(t,r);
+const save=()=>{try{localStorage.setItem('srs',JSON.stringify(S))}catch(e){}};
+const say=(t,r=1)=>window.Android&&Android.speak(t,r*(get('rate')||1));
 const today=()=>new Date().setHours(0,0,0,0);
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function btn(text,fn,cls){const b=el('button',text,cls);b.onclick=()=>fn(b);return b}
@@ -98,7 +102,13 @@ function count(key){
 const topics=['Tất cả','Từ vựng',...new Set(D.filter(d=>!d[4]).map(d=>d[0]))];
 pick.append(...topics.map(t=>el('option',t)));
 pick.onchange=()=>tab(0);
-function tab(n){pick.hidden=n!=0;show();t0.className=n?'':'on';t1.className=n==1?'on':'';t2.className=n==2?'on':'';t3.className=n==3?'on':'';m.className=n?'':'feed';m.innerHTML='';m.scrollTop=0;[feed,review,settings,talk][n]();smooth()}
+let cur=0;
+function goBack(){
+  if(cur===3&&m.querySelector('h1').textContent!=='Chọn tình huống'){tab(3);return true}
+  if(cur){tab(0);return true}
+  return false;
+}
+function tab(n){cur=n;pick.hidden=n!=0;show();t0.className=n?'':'on';t1.className=n==1?'on':'';t2.className=n==2?'on':'';t3.className=n==3?'on':'';m.className=n?'':'feed';m.innerHTML='';m.scrollTop=0;[feed,review,settings,talk][n]();smooth()}
 function feed(){
   const p=pick.value,list=D.filter(d=>p==='Tất cả'||(p==='Từ vựng'?d[4]:!d[4]&&d[0]===p)).map(d=>[Math.random()+(S[d[1]]?1:0),d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   for(const [topic,en,vi,use,word] of list){
@@ -112,7 +122,7 @@ function feed(){
     m.append(s);
   }
 }
-const words=t=>t.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+const words=t=>t.toLowerCase().replace(/['’]/g,'').replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
 function review(){
   m.innerHTML='';
   const due=D.filter(d=>S[d[1]]&&S[d[1]].due<=today()),s=el('section');m.append(s);
@@ -140,7 +150,6 @@ function review(){
   s.append(i,check);
 }
 t0.onclick=()=>tab(0);t1.onclick=()=>tab(1);t2.onclick=()=>tab(2);
-const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 function paint(){
   const u=get('bg'),d=(get('dim')||50)/100;
   document.body.classList.toggle('pic',!!u);
@@ -164,7 +173,7 @@ function settings(){
   r.oninput=()=>{try{localStorage.setItem('dim',r.value)}catch(e){}paint()};
   s.append(el('h1','Ảnh nền'),btn('Chọn ảnh',()=>{f.value='';f.click()},'go'),
     btn('Dùng nền mặc định',()=>{localStorage.removeItem('bg');note.textContent='Đã về nền mặc định.';paint()}),
-    el('p','Độ tối của ảnh (kéo sang phải để chữ rõ hơn)'),r,f,note,...backup());
+    el('p','Độ tối của ảnh (kéo sang phải để chữ rõ hơn)'),r,f,note,...more(),...backup());
   s.className='list';m.append(s);
 }
 const smooth=()=>m.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
@@ -217,12 +226,40 @@ function backup(){
   const box=el('textarea'),note=el('p');
   box.placeholder='Mã sao lưu';
   return [el('h1','Sao lưu tiến độ'),box,
-    row(btn('Tạo mã và chép',()=>{box.value=JSON.stringify({srs:S,goal:G});box.select();document.execCommand('copy');note.textContent='Đã chép. Dán vào Ghi chú hoặc Zalo để giữ.'}),
+    row(btn('Tạo mã và chép',()=>{box.value=JSON.stringify({srs:S,goal:G,mine:get('mine')||''});box.select();document.execCommand('copy');note.textContent='Đã chép. Dán vào Ghi chú hoặc Zalo để giữ.'}),
     btn('Khôi phục',()=>{try{
       const d=JSON.parse(box.value);if(!d.srs||!d.goal)throw 0;
-      localStorage.setItem('srs',JSON.stringify(d.srs));localStorage.setItem('goal',JSON.stringify(d.goal));location.reload();
+      localStorage.setItem('srs',JSON.stringify(d.srs));localStorage.setItem('goal',JSON.stringify(d.goal));put('mine',d.mine||'');location.reload();
     }catch(e){note.textContent='Mã không hợp lệ. Dán đúng mã đã sao lưu vào ô trên.'}})),note];
 }
+function saved(){
+  m.innerHTML='';const s=el('section','','list');m.append(s);
+  const list=D.filter(d=>S[d[1]]);
+  s.append(el('h1','Đã lưu ('+list.length+')'),btn('Quay lại',()=>tab(2),'go'),
+    ...list.map(d=>row(btn(d[1]+': '+d[2],()=>say(d[1])),btn('Xóa',b=>{delete S[d[1]];save();b.parentNode.remove()}))));
+}
+function remind(v){
+  const [h,mi]=v?v.split(':').map(Number):[-1,0];
+  window.Android&&Android.remind&&Android.remind(h,mi);
+}
+function more(){
+  const sp=el('input'),tm=el('input'),box=el('textarea'),note=el('p');
+  sp.type='range';sp.min=.5;sp.max=1.3;sp.step=.1;sp.value=get('rate')||1;
+  sp.onchange=()=>{put('rate',sp.value);say('Nice to meet you.')};
+  tm.type='time';tm.value=get('time')||'20:00';
+  box.placeholder='Mỗi dòng: từ|phiên âm|nghĩa|câu ví dụ';
+  return [btn('Xem mục đã lưu',saved),el('p','Tốc độ đọc'),sp,
+    el('h1','Nhắc học mỗi ngày'),tm,row(btn('Bật nhắc',()=>{put('time',tm.value);put('on','1');remind(tm.value);note.textContent='Đã bật nhắc lúc '+tm.value},'go'),
+    btn('Tắt',()=>{put('on','');remind('');note.textContent='Đã tắt nhắc.'})),note,
+    el('h1','Thêm từ của bạn'),box,btn('Nhập từ',b=>{
+      const have=new Set(D.map(d=>d[1].toLowerCase())),ok=[];
+      for(const l of box.value.split('\n')){const p=l.split('|').map(x=>x.trim());
+        if(p.length===4&&p[0]&&p[2]&&!have.has(p[0].toLowerCase())){have.add(p[0].toLowerCase());ok.push(p.join('|'))}}
+      if(!ok.length){b.textContent='Không có dòng hợp lệ mới';return}
+      put('mine',[get('mine'),...ok].filter(Boolean).join('\n'));location.reload();
+    })];
+}
+if(get('on'))remind(get('time'));
 t3.onclick=()=>tab(3);
 paint();tab(0);
 </script></body></html>
